@@ -1,0 +1,17 @@
+// A last-year measure that filters the month in Sales, split by the month in the calendar.
+// "Wrong" keeps the calendar's own filter, so it looks for rows in two different months at once and finds none.
+// "Right" clears the calendar first. Change the names for your model.
+DEFINE
+    MEASURE Sales[T Wrong] =
+        SUMX( VALUES( Sales[Month] ), VAR _YearBefore = EDATE( Sales[Month], -12 ) RETURN CALCULATE( SUM( Sales[Sales] ), Sales[Month] = _YearBefore ) )
+    MEASURE Sales[T Right] =
+        SUMX( VALUES( Sales[Month] ), VAR _YearBefore = EDATE( Sales[Month], -12 ) RETURN CALCULATE( SUM( Sales[Sales] ), REMOVEFILTERS( 'Calendar' ), Sales[Month] = _YearBefore ) )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( 'Calendar'[Calendar Month], "Is total" ),
+    "This year", CALCULATE( SUM( Sales[Sales] ) ),
+    "Wrong", [T Wrong],
+    "Right", [T Right]
+)
+ORDER BY [Is total], 'Calendar'[Calendar Month]

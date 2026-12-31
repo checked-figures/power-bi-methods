@@ -1,0 +1,22 @@
+// Cause 9: a measure lower in the chain gives 0 where it used to give a blank.
+DEFINE
+    MEASURE Sales[T Last Year] = COALESCE( [Sales Last Year], 0 )
+    MEASURE Sales[T Wrong] =
+        SUMX( VALUES( Sales[Month] ), IF( NOT ISBLANK( [T Last Year] ), [Sales Amount] - [T Last Year] ) )
+    MEASURE Sales[T Right] =
+        SUMX( VALUES( Sales[Month] ), IF( NOT ISBLANK( [Sales Last Year] ), [Sales Amount] - [Sales Last Year] ) )
+
+EVALUATE
+ROW(
+    "Wrong", [T Wrong],
+    "Test: months that are 0, not blank", COUNTROWS( FILTER( VALUES( Sales[Month] ), [T Last Year] == 0 ) ) + 0,
+    "Test: months with no rows a year earlier",
+        COUNTROWS(
+            FILTER(
+                VALUES( Sales[Month] ),
+                VAR _YearBefore = EDATE( Sales[Month], -12 )
+                RETURN ISEMPTY( CALCULATETABLE( Sales, Sales[Month] = _YearBefore ) )
+            )
+        ) + 0,
+    "Right", [T Right]
+)

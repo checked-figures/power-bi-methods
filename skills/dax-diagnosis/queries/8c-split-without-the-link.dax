@@ -1,0 +1,12 @@
+// The split, with the link and without it. "Without the link" matches the keys directly, using the lookup as it stands.
+// If the two columns differ, the link is at fault. If they agree and are both wrong, look at the keys: 8-check-a-relationship.dax.
+// Change the names as in that query.
+EVALUATE
+ADDCOLUMNS(
+    DISTINCT( 'Category Group'[Group] ),
+    "With the link", CALCULATE( SUM( Sales[Sales] ) ),
+    "Without the link",
+        VAR _Group = 'Category Group'[Group]
+        VAR _Keys = SELECTCOLUMNS( FILTER( ALL( 'Category Group'[Category], 'Category Group'[Group] ), 'Category Group'[Group] = _Group ), "Key", 'Category Group'[Category] )
+        RETURN CALCULATE( SUM( Sales[Sales] ), REMOVEFILTERS( 'Category Group' ), TREATAS( _Keys, Sales[Category] ) )
+)

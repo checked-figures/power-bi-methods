@@ -1,0 +1,17 @@
+// Do the rows exist? Counts rows without using any measure.
+// Example: Sales Last Year for Fiction in January 2025.
+// Count the period on the visual, and also the period the measure needs.
+// The last two columns ignore the filters.
+EVALUATE
+ROW(
+    "Rows for the visual",
+        COUNTROWS(
+            CALCULATETABLE( Sales, Sales[Month] = DATE( 2025, 1, 1 ), Sales[Category] = "Fiction" )
+        ) + 0,
+    "Rows the measure needs, a year earlier",
+        COUNTROWS(
+            CALCULATETABLE( Sales, Sales[Month] = DATE( 2024, 1, 1 ), Sales[Category] = "Fiction" )
+        ) + 0,
+    "First month loaded", CALCULATE( MIN( Sales[Month] ), REMOVEFILTERS( Sales ) ),
+    "Last month loaded", CALCULATE( MAX( Sales[Month] ), REMOVEFILTERS( Sales ) )
+)

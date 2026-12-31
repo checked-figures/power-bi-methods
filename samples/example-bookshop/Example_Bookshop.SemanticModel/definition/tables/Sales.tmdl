@@ -1,0 +1,184 @@
+/// Made-up monthly sales for an invented bookshop. One row = one category in one month.
+table Sales
+	lineageTag: a051289e-ee4d-4fd0-98b6-3929584d23a7
+
+	/// Total sales.
+	measure 'Sales Amount' = SUM( Sales[Sales] )
+		formatString: £#,##0
+		lineageTag: 5fa5e5b8-c7aa-4c2e-963b-270fcf96d1a5
+
+	/// Total sales target.
+	measure 'Sales Target' = SUM( Sales[Target] )
+		formatString: £#,##0
+		lineageTag: 19abfff9-3045-4d1a-a169-4010e065806f
+
+	/// HTML card for the latest month in the filter, with a hover box.
+	measure 'Sales Card HTML' =
+			VAR _Month = MAX( Sales[Month] )
+			VAR _Sales = CALCULATE( [Sales Amount], Sales[Month] = _Month )
+			VAR _Target = CALCULATE( [Sales Target], Sales[Month] = _Month )
+			VAR _LastYear = CALCULATE( [Sales Amount], Sales[Month] = EDATE( _Month, -12 ) )
+			VAR _YearToDate = CALCULATE( [Sales Amount], Sales[Month] >= DATE( YEAR( _Month ), 1, 1 ), Sales[Month] <= _Month )
+			VAR _Gap = _Sales - _Target
+			VAR _Money = "£#,##0"
+			VAR _Hover =
+				"class='tooltipEnabled'"
+					& " data-tooltip-title-00='Target' data-tooltip-value-00='" & FORMAT( _Target, _Money ) & "'"
+					& " data-tooltip-title-01='Same month last year' data-tooltip-value-01='" & IF( ISBLANK( _LastYear ), "no figures", FORMAT( _LastYear, _Money ) ) & "'"
+					& " data-tooltip-title-02='Year to date' data-tooltip-value-02='" & FORMAT( _YearToDate, _Money ) & "'"
+			RETURN
+				"<div " & _Hover & " style='font-family:Segoe UI,sans-serif;padding:16px;color:#1F2933;'>"
+					& "<div style='font-size:14px;color:#52606D;'>Sales, " & FORMAT( _Month, "mmmm yyyy" ) & "</div>"
+					& "<div style='font-size:36px;font-weight:700;'>" & FORMAT( _Sales, _Money ) & "</div>"
+					& "<div style='font-size:14px;'>" & IF( _Gap >= 0, "▲ ", "▼ " ) & FORMAT( ABS( _Gap ), _Money )
+					& IF( _Gap >= 0, " above target", " below target" ) & "</div>"
+					& "</div>"
+		lineageTag: f7b021dc-9ba5-4095-b600-074937143c8f
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 35438927-ad3a-490a-8e21-6f018f6776fe
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category
+		dataType: string
+		lineageTag: 568b570f-65ee-43db-9995-573ca5a82597
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column Sales
+		dataType: int64
+		formatString: 0
+		lineageTag: ad40d698-4a35-4199-b60d-21bf73c3760e
+		summarizeBy: none
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = User
+
+	column Target
+		dataType: int64
+		formatString: 0
+		lineageTag: 55b22c57-650a-4255-ab8d-531367406bce
+		summarizeBy: none
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+					Source = #table(
+						type table [Month = date, Category = text, Sales = Int64.Type, Target = Int64.Type],
+						{
+						{#date(2025, 1, 1), "Fiction", 3340, 3360},
+						{#date(2025, 1, 1), "Children", 2340, 2400},
+						{#date(2025, 1, 1), "Non-fiction", 1900, 2000},
+						{#date(2025, 1, 1), "Cards and gifts", 1520, 1440},
+						{#date(2025, 2, 1), "Fiction", 3336, 3276},
+						{#date(2025, 2, 1), "Children", 2360, 2340},
+						{#date(2025, 2, 1), "Non-fiction", 1930, 1950},
+						{#date(2025, 2, 1), "Cards and gifts", 1344, 1404},
+						{#date(2025, 3, 1), "Fiction", 3700, 3780},
+						{#date(2025, 3, 1), "Children", 2800, 2700},
+						{#date(2025, 3, 1), "Non-fiction", 2310, 2250},
+						{#date(2025, 3, 1), "Cards and gifts", 1640, 1620},
+						{#date(2025, 4, 1), "Fiction", 3990, 3990},
+						{#date(2025, 4, 1), "Children", 2810, 2850},
+						{#date(2025, 4, 1), "Non-fiction", 2295, 2375},
+						{#date(2025, 4, 1), "Cards and gifts", 1810, 1710},
+						{#date(2025, 5, 1), "Fiction", 4280, 4200},
+						{#date(2025, 5, 1), "Children", 3040, 3000},
+						{#date(2025, 5, 1), "Non-fiction", 2500, 2500},
+						{#date(2025, 5, 1), "Cards and gifts", 1760, 1800},
+						{#date(2025, 6, 1), "Fiction", 4056, 4116},
+						{#date(2025, 6, 1), "Children", 2840, 2940},
+						{#date(2025, 6, 1), "Non-fiction", 2530, 2450},
+						{#date(2025, 6, 1), "Cards and gifts", 1804, 1764},
+						{#date(2025, 7, 1), "Fiction", 4388, 4368},
+						{#date(2025, 7, 1), "Children", 3100, 3120},
+						{#date(2025, 7, 1), "Non-fiction", 2540, 2600},
+						{#date(2025, 7, 1), "Cards and gifts", 1772, 1872},
+						{#date(2025, 8, 1), "Fiction", 4720, 4620},
+						{#date(2025, 8, 1), "Children", 3360, 3300},
+						{#date(2025, 8, 1), "Non-fiction", 2770, 2750},
+						{#date(2025, 8, 1), "Cards and gifts", 1960, 1980},
+						{#date(2025, 9, 1), "Fiction", 3992, 4032},
+						{#date(2025, 9, 1), "Children", 2800, 2880},
+						{#date(2025, 9, 1), "Non-fiction", 2500, 2400},
+						{#date(2025, 9, 1), "Cards and gifts", 1788, 1728},
+						{#date(2025, 10, 1), "Fiction", 4324, 4284},
+						{#date(2025, 10, 1), "Children", 3060, 3060},
+						{#date(2025, 10, 1), "Non-fiction", 2510, 2550},
+						{#date(2025, 10, 1), "Cards and gifts", 1756, 1836},
+						{#date(2025, 11, 1), "Fiction", 5150, 5250},
+						{#date(2025, 11, 1), "Children", 3830, 3750},
+						{#date(2025, 11, 1), "Non-fiction", 3165, 3125},
+						{#date(2025, 11, 1), "Cards and gifts", 2250, 2250},
+						{#date(2025, 12, 1), "Fiction", 7540, 7560},
+						{#date(2025, 12, 1), "Children", 5340, 5400},
+						{#date(2025, 12, 1), "Non-fiction", 4400, 4500},
+						{#date(2025, 12, 1), "Cards and gifts", 3320, 3240},
+						{#date(2026, 1, 1), "Fiction", 3172, 3444},
+						{#date(2026, 1, 1), "Children", 2340, 2460},
+						{#date(2026, 1, 1), "Non-fiction", 2000, 2050},
+						{#date(2026, 1, 1), "Cards and gifts", 1664, 1476},
+						{#date(2026, 2, 1), "Fiction", 3168, 3360},
+						{#date(2026, 2, 1), "Children", 2360, 2400},
+						{#date(2026, 2, 1), "Non-fiction", 2030, 2000},
+						{#date(2026, 2, 1), "Cards and gifts", 1488, 1440},
+						{#date(2026, 3, 1), "Fiction", 3532, 3864},
+						{#date(2026, 3, 1), "Children", 2800, 2760},
+						{#date(2026, 3, 1), "Non-fiction", 2410, 2300},
+						{#date(2026, 3, 1), "Cards and gifts", 1784, 1656},
+						{#date(2026, 4, 1), "Fiction", 3822, 4074},
+						{#date(2026, 4, 1), "Children", 2810, 2910},
+						{#date(2026, 4, 1), "Non-fiction", 2395, 2425},
+						{#date(2026, 4, 1), "Cards and gifts", 1954, 1746},
+						{#date(2026, 5, 1), "Fiction", 4112, 4284},
+						{#date(2026, 5, 1), "Children", 3040, 3060},
+						{#date(2026, 5, 1), "Non-fiction", 2600, 2550},
+						{#date(2026, 5, 1), "Cards and gifts", 1904, 1836},
+						{#date(2026, 6, 1), "Fiction", 3888, 4200},
+						{#date(2026, 6, 1), "Children", 2840, 3000},
+						{#date(2026, 6, 1), "Non-fiction", 2630, 2500},
+						{#date(2026, 6, 1), "Cards and gifts", 1948, 1800},
+						{#date(2026, 7, 1), "Fiction", 4220, 4452},
+						{#date(2026, 7, 1), "Children", 3100, 3180},
+						{#date(2026, 7, 1), "Non-fiction", 2640, 2650},
+						{#date(2026, 7, 1), "Cards and gifts", 1916, 1908},
+						{#date(2026, 8, 1), "Fiction", 4552, 4704},
+						{#date(2026, 8, 1), "Children", 3360, 3360},
+						{#date(2026, 8, 1), "Non-fiction", 2870, 2800},
+						{#date(2026, 8, 1), "Cards and gifts", 2104, 2016},
+						{#date(2026, 9, 1), "Fiction", 3824, 4116},
+						{#date(2026, 9, 1), "Children", 2800, 2940},
+						{#date(2026, 9, 1), "Non-fiction", 2600, 2450},
+						{#date(2026, 9, 1), "Cards and gifts", 1932, 1764},
+						{#date(2026, 10, 1), "Fiction", 4156, 4368},
+						{#date(2026, 10, 1), "Children", 3060, 3120},
+						{#date(2026, 10, 1), "Non-fiction", 2610, 2600},
+						{#date(2026, 10, 1), "Cards and gifts", 1900, 1872},
+						{#date(2026, 11, 1), "Fiction", 4982, 5334},
+						{#date(2026, 11, 1), "Children", 3830, 3810},
+						{#date(2026, 11, 1), "Non-fiction", 3265, 3175},
+						{#date(2026, 11, 1), "Cards and gifts", 2394, 2286},
+						{#date(2026, 12, 1), "Fiction", 7372, 7644},
+						{#date(2026, 12, 1), "Children", 5340, 5460},
+						{#date(2026, 12, 1), "Non-fiction", 4500, 4550},
+						{#date(2026, 12, 1), "Cards and gifts", 3464, 3276}
+						}
+					)
+				in
+					Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+// Every link between tables. Look at IsActive, the two cardinality columns, the filter direction and State.
+EVALUATE
+SELECTCOLUMNS(
+    INFO.VIEW.RELATIONSHIPS(),
+    "Link", [Relationship],
+    "Active", [IsActive],
+    "From", [FromCardinality],
+    "To", [ToCardinality],
+    "Filter direction", [CrossFilteringBehavior],
+    "State", [State]
+)

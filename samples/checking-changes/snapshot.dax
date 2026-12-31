@@ -1,0 +1,12 @@
+// Every measure, for every month and for all months together.
+// Run it before the change and again after it, and save both results.
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Month], "All months" ),
+    "Sales Amount", [Sales Amount],
+    "Sales Target", [Sales Target],
+    "Sales Last Year", [Sales Last Year],
+    "Change on Last Year", [Change on Last Year],
+    "Months Up on Last Year", [Months Up on Last Year]
+)
+ORDER BY [All months], Sales[Month]

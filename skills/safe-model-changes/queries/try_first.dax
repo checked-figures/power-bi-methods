@@ -1,0 +1,29 @@
+// Tries a new version in a query, without touching the model.
+// Define the changed measure AND every measure between it and the ones you check:
+// measures saved in the model ignore a new version that exists only in the query.
+// Bookshop example: the change is the COALESCE in the first measure.
+DEFINE
+    MEASURE Sales[Sales Last Year] =
+        COALESCE(
+            SUMX(
+                VALUES( Sales[Month] ),
+                VAR _YearBefore = EDATE( Sales[Month], -12 )
+                RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+            ),
+            0
+        )
+    MEASURE Sales[Change on Last Year] =
+        SUMX(
+            VALUES( Sales[Month] ),
+            IF( NOT ISBLANK( [Sales Last Year] ), [Sales Amount] - [Sales Last Year] )
+        )
+    MEASURE Sales[Months Up on Last Year] =
+        COUNTROWS( FILTER( VALUES( Sales[Month] ), [Change on Last Year] > 0 ) )
+
+EVALUATE
+ROW(
+    "Sales Last Year, January 2025", CALCULATE( [Sales Last Year], Sales[Month] = DATE( 2025, 1, 1 ) ),
+    "Sales Last Year, all months", [Sales Last Year],
+    "Change on Last Year, all months", [Change on Last Year],
+    "Months Up on Last Year, all months", [Months Up on Last Year]
+)

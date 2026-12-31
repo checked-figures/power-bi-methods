@@ -1,0 +1,10 @@
+// Keys that are on one side of the link only, and keys listed more than once in the lookup.
+// Look for the same item spelt two ways, one on each side. No rows means nothing was found.
+// The brackets show stray spaces. Change the names as in 8-check-a-relationship.dax.
+EVALUATE
+UNION(
+    SELECTCOLUMNS( EXCEPT( DISTINCT( Sales[Category] ), DISTINCT( 'Category Group'[Category] ) ), "Finding", "Only in Sales", "Key", "[" & Sales[Category] & "]" ),
+    SELECTCOLUMNS( EXCEPT( DISTINCT( 'Category Group'[Category] ), DISTINCT( Sales[Category] ) ), "Finding", "Only in the lookup", "Key", "[" & 'Category Group'[Category] & "]" ),
+    SELECTCOLUMNS( FILTER( DISTINCT( 'Category Group'[Category] ), CALCULATE( COUNTROWS( 'Category Group' ) ) > 1 ), "Finding", "In the lookup more than once", "Key", "[" & 'Category Group'[Category] & "]" )
+)
+ORDER BY [Finding], [Key]

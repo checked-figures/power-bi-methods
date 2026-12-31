@@ -1,0 +1,13 @@
+// Cause 1: the text in the filter does not match the data. The data says "Non-fiction".
+DEFINE
+    MEASURE Sales[T Wrong] = CALCULATE( [Sales Amount], Sales[Category] = "Non fiction" )
+    MEASURE Sales[T Right] = CALCULATE( [Sales Amount], Sales[Category] = "Non-fiction" )
+
+EVALUATE
+ROW(
+    "Wrong", [T Wrong],
+    "Test: rows with that text", COUNTROWS( FILTER( Sales, Sales[Category] = "Non fiction" ) ) + 0,
+    "Test: values in the data", CONCATENATEX( VALUES( Sales[Category] ), "[" & Sales[Category] & "]", " ", Sales[Category] ),
+    "Right", [T Right],
+    "Different capitals", CALCULATE( [Sales Amount], Sales[Category] = "NON-FICTION" )
+)

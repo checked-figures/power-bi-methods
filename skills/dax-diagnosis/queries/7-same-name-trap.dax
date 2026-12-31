@@ -1,0 +1,24 @@
+// The trap: a same-name override is not seen by the measures saved in the model.
+// "Saved" still uses the old Sales Last Year. "T Change" uses the changed one.
+DEFINE
+    MEASURE Sales[Sales Last Year] =
+        COALESCE(
+            SUMX(
+                VALUES( Sales[Month] ),
+                VAR _YearBefore = EDATE( Sales[Month], -12 )
+                RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+            ),
+            0
+        )
+    MEASURE Sales[T Change] =
+        SUMX(
+            VALUES( Sales[Month] ),
+            IF( NOT ISBLANK( [Sales Last Year] ), [Sales Amount] - [Sales Last Year] )
+        )
+
+EVALUATE
+ROW(
+    "Override, January 2025", CALCULATE( [Sales Last Year], Sales[Month] = DATE( 2025, 1, 1 ) ),
+    "Saved Change on Last Year", [Change on Last Year],
+    "T Change", [T Change]
+)

@@ -1,0 +1,8 @@
+// The saved formula of one measure. No rows means no measure has that name.
+EVALUATE
+SELECTCOLUMNS(
+    FILTER( INFO.VIEW.MEASURES(), [Name] = "Change on Last Year" ),
+    "Table", [Table],
+    "Measure", [Name],
+    "Formula", [Expression]
+)

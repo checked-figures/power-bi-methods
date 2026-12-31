@@ -1,0 +1,7 @@
+# Power BI Desktop's own files: account ids and a data cache. Never publish.
+**/.pbi/
+*.abf
+*.pbix
+
+# Python's own cache files.
+__pycache__/

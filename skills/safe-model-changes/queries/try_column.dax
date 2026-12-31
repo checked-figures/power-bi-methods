@@ -1,0 +1,16 @@
+// Tries a new version of a calculated column in a query, without touching the model.
+// Give the trial column a new name, then copy each measure that reads the old column and point it at the new one.
+// Runs on the bookshop sample. Season and Summer Sales are not in the sample: they exist only in this query.
+DEFINE
+    COLUMN Sales[Season Trial] = IF( MONTH( Sales[Month] ) IN { 6, 7, 8, 9 }, "Summer", "Rest of year" )
+    MEASURE Sales[Summer Sales Trial] = CALCULATE( [Sales Amount], Sales[Season Trial] = "Summer" )
+
+// One row for each value of the column. Compare the row counts with those of the saved column.
+EVALUATE
+SUMMARIZECOLUMNS(
+    Sales[Season Trial],
+    "Rows", COUNTROWS( Sales ),
+    "Sales Amount", [Sales Amount],
+    "Summer Sales Trial", [Summer Sales Trial]
+)
+ORDER BY Sales[Season Trial]

@@ -1,0 +1,13 @@
+// Cause 3: a filter inside the measure replaces the visual's filter on the same column.
+DEFINE
+    MEASURE Sales[T Wrong] = CALCULATE( [Sales Amount], Sales[Category] = "Fiction" )
+    MEASURE Sales[T Right] = CALCULATE( [Sales Amount], KEEPFILTERS( Sales[Category] = "Fiction" ) )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Category], "Is total" ),
+    "Wrong", [T Wrong],
+    "Test: Fiction rows here", COUNTROWS( FILTER( Sales, Sales[Category] = "Fiction" ) ) + 0,
+    "Right", [T Right]
+)
+ORDER BY [Is total], Sales[Category]

@@ -1,0 +1,177 @@
+// Puts each awkward case into its own month, runs the card, and looks for the text it should hold.
+// Read-only: the made-up figures and the measures exist only inside this query.
+// Expect 10 rows, all with Result = "Pass".
+//
+// To test a different card:
+//   1. Paste it where marked, and use its name in the ADDCOLUMNS line near the end.
+//   2. Rewrite the two "must hold" texts in each row of the case list. They are this card's own words and figures.
+//   3. For a card that shows one month, keep the made-up figures. For a card that adds up several months, change them:
+//      one negative or zero month disappears into the total, so make the whole period negative, zero or blank instead.
+//      Work out the new figures yourself before you run it.
+DEFINE
+    // Made-up figures, one month at a time, so that a year to date adds up correctly too.
+    MEASURE Sales[Sales Amount] =
+        SUMX(
+            VALUES( Sales[Month] ),
+            VAR _Real = CALCULATE( SUM( Sales[Sales] ) )
+            RETURN
+                SWITCH(
+                    Sales[Month],
+                    DATE( 2026, 12, 1 ), _Real - 21176,
+                    DATE( 2026, 9, 1 ), BLANK(),
+                    DATE( 2025, 6, 1 ), _Real - 11730,
+                    _Real
+                )
+        )
+
+    MEASURE Sales[Sales Target] =
+        SUMX(
+            VALUES( Sales[Month] ),
+            VAR _Real = CALCULATE( SUM( Sales[Target] ) )
+            RETURN
+                SWITCH(
+                    Sales[Month],
+                    DATE( 2026, 11, 1 ), 0,
+                    DATE( 2026, 10, 1 ), BLANK(),
+                    DATE( 2026, 7, 1 ), CALCULATE( SUM( Sales[Sales] ) ) + 0.4,
+                    DATE( 2026, 5, 1 ), CALCULATE( SUM( Sales[Sales] ) ) + 5,
+                    _Real
+                )
+        )
+
+    // Made-up text for August.
+    MEASURE Sales[Biggest Seller] =
+        IF(
+            MAX( Sales[Month] ) = DATE( 2026, 8, 1 ),
+            "O'Brien & Sons <Signed> ""First"" Editions, Maps, Atlases and Large-Print Travel Guides",
+            "Fiction"
+        )
+
+    MEASURE Sales[Category Shown] =
+        IF(
+            MAX( Sales[Month] ) = DATE( 2026, 8, 1 ),
+            "O'Brien & Sons <Signed> ""First"" Editions, Maps, Atlases and Large-Print Travel Guides",
+            "All categories"
+        )
+
+    // >>> PASTE YOUR CARD HERE: replace everything down to END OF CARD. Then use its name in the EVALUATE part.
+    MEASURE Sales[Bookshop Card HTML] =
+        VAR _Month = MAX( Sales[Month] )
+
+        -- 1. Figures. Rounded once, so the words, signs and figures always agree.
+        VAR _Sales = CALCULATE( [Sales Amount], Sales[Month] = _Month )
+        VAR _Target = CALCULATE( [Sales Target], Sales[Month] = _Month )
+        VAR _LastYear = CALCULATE( [Sales Amount], Sales[Month] = EDATE( _Month, -12 ) )
+        VAR _GapTarget = ROUND( _Sales - _Target, 0 )
+        VAR _GapLastYear = ROUND( _Sales - _LastYear, 0 )
+
+        -- 2. Formats. The minus after each semicolon is the true minus sign (U+2212).
+        VAR _Money = "£#,##0;−£#,##0"
+        VAR _Percent = "+0.0%;−0.0%;0.0%"
+
+        -- 3. Colours. Dark blue and dark orange, each readable on white. Never the only signal.
+        VAR _Up = "#1F4E8C"
+        VAR _Down = "#9A3412"
+        VAR _Plain = "#4B5563"
+
+        -- 4. Text from data, made safe for HTML. The ampersand must be replaced first.
+        VAR _SellerAmp = SUBSTITUTE( COALESCE( [Biggest Seller], "none" ), "&", "&amp;" )
+        VAR _SellerTags = SUBSTITUTE( SUBSTITUTE( _SellerAmp, "<", "&lt;" ), ">", "&gt;" )
+        VAR _Seller = SUBSTITUTE( SUBSTITUTE( _SellerTags, "'", "&#39;" ), """", "&quot;" )
+        VAR _ShownAmp = SUBSTITUTE( [Category Shown], "&", "&amp;" )
+        VAR _ShownTags = SUBSTITUTE( SUBSTITUTE( _ShownAmp, "<", "&lt;" ), ">", "&gt;" )
+        VAR _Shown = SUBSTITUTE( SUBSTITUTE( _ShownTags, "'", "&#39;" ), """", "&quot;" )
+
+        -- 5. Comparison lines. A percentage is shown only when the base is above zero, and never as 0.0%.
+        VAR _TargetRatio = IF( _Target > 0, DIVIDE( _GapTarget, _Target ) )
+        VAR _TargetPercent =
+            SWITCH(
+                TRUE(),
+                ISBLANK( _TargetRatio ), "",
+                ROUND( ABS( _TargetRatio ), 3 ) = 0, " (less than 0.1%)",
+                " (" & FORMAT( _TargetRatio, _Percent ) & ")"
+            )
+        VAR _TargetLine =
+            SWITCH(
+                TRUE(),
+                ISBLANK( _Target ), "<span style='color:" & _Plain & ";'>No target set</span>",
+                _GapTarget > 0, "<span style='color:" & _Up & ";'>▲ " & FORMAT( _GapTarget, _Money ) & " above target" & _TargetPercent & "</span>",
+                _GapTarget < 0, "<span style='color:" & _Down & ";'>▼ " & FORMAT( ABS( _GapTarget ), _Money ) & " below target" & _TargetPercent & "</span>",
+                "<span style='color:" & _Plain & ";'>● Level with target</span>"
+            )
+        VAR _LastYearRatio = IF( _LastYear > 0, DIVIDE( _GapLastYear, _LastYear ) )
+        VAR _LastYearPercent =
+            SWITCH(
+                TRUE(),
+                ISBLANK( _LastYearRatio ), "",
+                ROUND( ABS( _LastYearRatio ), 3 ) = 0, " (less than 0.1%)",
+                " (" & FORMAT( _LastYearRatio, _Percent ) & ")"
+            )
+        VAR _LastYearLine =
+            SWITCH(
+                TRUE(),
+                ISBLANK( _LastYear ), "<span style='color:" & _Plain & ";'>No figures for last year</span>",
+                _GapLastYear > 0, "<span style='color:" & _Up & ";'>▲ " & FORMAT( _GapLastYear, _Money ) & " up on last year" & _LastYearPercent & "</span>",
+                _GapLastYear < 0, "<span style='color:" & _Down & ";'>▼ " & FORMAT( ABS( _GapLastYear ), _Money ) & " down on last year" & _LastYearPercent & "</span>",
+                "<span style='color:" & _Plain & ";'>● Level with last year</span>"
+            )
+
+        -- 6. Hover box. Every value has words for a blank.
+        VAR _Hover =
+            "class='tooltipEnabled'"
+                & " data-tooltip-title-00='Target' data-tooltip-value-00='" & IF( ISBLANK( _Target ), "not set", FORMAT( _Target, _Money ) ) & "'"
+                & " data-tooltip-title-01='Same month last year' data-tooltip-value-01='" & IF( ISBLANK( _LastYear ), "no figures", FORMAT( _LastYear, _Money ) ) & "'"
+                & " data-tooltip-title-02='Biggest seller' data-tooltip-value-02='" & _Seller & "'"
+
+        -- 7. The card.
+        VAR _Box = "style='box-sizing:border-box;padding:16px;background:#FFFFFF;color:#1F2933;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;overflow-wrap:anywhere;'"
+        VAR _Title = "<div style='color:" & _Plain & ";'>Sales, " & FORMAT( _Month, "mmmm yyyy" ) & " · " & _Shown & "</div>"
+        RETURN
+            SWITCH(
+                TRUE(),
+                ISBLANK( _Month ), "<div " & _Box & ">No sales records for this selection</div>",
+                ISBLANK( _Sales ), "<div " & _Box & ">" & _Title & "<div>No sales recorded for this month</div></div>",
+                "<div " & _Hover & " " & _Box & ">"
+                    & _Title
+                    & "<div style='font-size:36px;font-weight:700;line-height:1.2;'>" & FORMAT( ROUND( _Sales, 0 ), _Money ) & "</div>"
+                    & "<div>" & _TargetLine & "</div>"
+                    & "<div>" & _LastYearLine & "</div>"
+                    & "<div style='color:" & _Plain & ";'>Biggest seller: " & _Seller & "</div>"
+                    & "</div>"
+            )
+    // <<< END OF CARD
+
+EVALUATE
+VAR _Cases =
+    SELECTCOLUMNS(
+        {
+            // Number, case, month, first text the HTML must hold, second text it must hold
+            ( 1, "Negative sales", DATE( 2026, 12, 1 ), "font-weight:700;line-height:1.2;'>−£500<", "▼ £21,430 below target (−102.4%)" ),
+            ( 2, "Zero target", DATE( 2026, 11, 1 ), "▲ £14,410 above target</span>", "data-tooltip-value-00='£0'" ),
+            ( 3, "No target", DATE( 2026, 10, 1 ), "No target set", "data-tooltip-value-00='not set'" ),
+            ( 4, "Month with blank sales", DATE( 2026, 9, 1 ), "Sales, September 2026", "No sales recorded for this month" ),
+            ( 5, "Longest text, with every special character", DATE( 2026, 8, 1 ), "August 2026 · O&#39;Brien &amp; Sons &lt;Signed&gt; &quot;First&quot; Editions", "data-tooltip-value-02='O&#39;Brien &amp; Sons &lt;Signed&gt; &quot;First&quot; Editions" ),
+            ( 6, "Gap that rounds to nothing", DATE( 2026, 7, 1 ), "● Level with target", "data-tooltip-value-00='£11,643'" ),
+            ( 7, "Negative last year", DATE( 2026, 6, 1 ), "▲ £12,116 up on last year</span>", "data-tooltip-value-01='−£500'" ),
+            ( 8, "No last year", DATE( 2025, 3, 1 ), "No figures for last year", "data-tooltip-value-01='no figures'" ),
+            ( 9, "Gap under 0.1%", DATE( 2026, 5, 1 ), "▼ £5 below target (less than 0.1%)", "data-tooltip-value-00='£11,513'" ),
+            ( 10, "Month with no rows", DATE( 2027, 3, 1 ), "No sales records for this selection", "</div>" )
+        },
+        "No", [Value1], "Case", [Value2], "@Month", [Value3], "Must hold 1", [Value4], "Must hold 2", [Value5]
+    )
+VAR _Run =
+    ADDCOLUMNS( _Cases, "HTML", VAR _Test = [@Month] RETURN CALCULATE( [Bookshop Card HTML], Sales[Month] = _Test ) )
+RETURN
+    SELECTCOLUMNS(
+        _Run,
+        "No", [No],
+        "Case", [Case],
+        "Result",
+            IF(
+                CONTAINSSTRINGEXACT( [HTML], [Must hold 1] ) && CONTAINSSTRINGEXACT( [HTML], [Must hold 2] ),
+                "Pass",
+                "FAIL"
+            ),
+        "HTML", [HTML]
+    )
+ORDER BY [No]

@@ -1,0 +1,15 @@
+// Recreates a visual: a table by category, on a page filtered to December 2026.
+// Replace the grouping column, the filters and the measures with those of the visual.
+// Each slicer, page filter and visual filter needs its own line.
+DEFINE
+    VAR _PageMonth = TREATAS( { DATE( 2026, 12, 1 ) }, Sales[Month] )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Category], "Is total" ),
+    _PageMonth,
+    "Sales Amount", [Sales Amount],
+    "Sales Last Year", [Sales Last Year],
+    "Change on Last Year", [Change on Last Year]
+)
+ORDER BY [Is total], Sales[Category]

@@ -1,0 +1,13 @@
+// Which model is this, and is it healthy? Run first, and again after the change.
+// Compare the counts with what the person expects. One result, one row.
+EVALUATE
+ROW(
+    "Run at", NOW(),
+    "Tables", COUNTROWS( INFO.VIEW.TABLES() ),
+    "Measures", COUNTROWS( INFO.VIEW.MEASURES() ) + 0,
+    "Measures not valid", COUNTROWS( FILTER( INFO.VIEW.MEASURES(), [State] <> "Valid" ) ) + 0,
+    "Relationships", COUNTROWS( INFO.VIEW.RELATIONSHIPS() ) + 0,
+    // Change the next two lines to a main table and a date column in your model.
+    "Rows in Sales", COUNTROWS( Sales ) + 0,
+    "Latest month", MAX( Sales[Month] )
+)

@@ -1,0 +1,40 @@
+// Everything that uses one measure, directly or through other measures.
+// Change the name in _Start. Step 0 is the measure itself: if it is missing, the name is wrong.
+// If anything comes back at step 6, set _Start to that measure and run again.
+// A row whose Type is not MEASURE also needs following, with all_links.dax.
+DEFINE
+    VAR _Start = "Sales Last Year"
+    VAR _Links =
+        SELECTCOLUMNS(
+            FILTER( INFO.CALCDEPENDENCY(), [REFERENCED_OBJECT_TYPE] = "MEASURE" ),
+            "Type", [OBJECT_TYPE],
+            "Table", [TABLE],
+            "Object", [OBJECT],
+            "Uses", [REFERENCED_OBJECT]
+        )
+    VAR _S0 =
+        SELECTCOLUMNS(
+            FILTER( INFO.VIEW.MEASURES(), [Name] = _Start ),
+            "Type", "MEASURE",
+            "Table", [Table],
+            "Object", [Name],
+            "Uses", ""
+        )
+    VAR _S1 = FILTER( _Links, [Uses] = _Start )
+    VAR _S2 = FILTER( _Links, [Uses] IN SELECTCOLUMNS( FILTER( _S1, [Type] = "MEASURE" ), "Name", [Object] ) )
+    VAR _S3 = FILTER( _Links, [Uses] IN SELECTCOLUMNS( FILTER( _S2, [Type] = "MEASURE" ), "Name", [Object] ) )
+    VAR _S4 = FILTER( _Links, [Uses] IN SELECTCOLUMNS( FILTER( _S3, [Type] = "MEASURE" ), "Name", [Object] ) )
+    VAR _S5 = FILTER( _Links, [Uses] IN SELECTCOLUMNS( FILTER( _S4, [Type] = "MEASURE" ), "Name", [Object] ) )
+    VAR _S6 = FILTER( _Links, [Uses] IN SELECTCOLUMNS( FILTER( _S5, [Type] = "MEASURE" ), "Name", [Object] ) )
+
+EVALUATE
+UNION(
+    ADDCOLUMNS( _S0, "Step", 0 ),
+    ADDCOLUMNS( _S1, "Step", 1 ),
+    ADDCOLUMNS( _S2, "Step", 2 ),
+    ADDCOLUMNS( _S3, "Step", 3 ),
+    ADDCOLUMNS( _S4, "Step", 4 ),
+    ADDCOLUMNS( _S5, "Step", 5 ),
+    ADDCOLUMNS( _S6, "Step", 6 )
+)
+ORDER BY [Step], [Object]

@@ -1,0 +1,23 @@
+// Is the link between two tables working? One row for each check. It uses no saved measure.
+// Works whether the link is active, inactive, missing, one-to-many or many-to-many.
+// Change these names for your model:
+//   Sales                          the table with the figures (the "many" side)
+//   Sales[Category]                its key
+//   Sales[Sales]                   the figure to add up
+//   'Category Group'               the lookup table
+//   'Category Group'[Category]     its key
+//   'Category Group'[Group]        the column used on the visual
+DEFINE
+    VAR _LookupKeys = DISTINCT( 'Category Group'[Category] )
+    VAR _LostRows = FILTER( Sales, NOT Sales[Category] IN _LookupKeys )
+    VAR _Total = SUM( Sales[Sales] )
+
+EVALUATE
+UNION(
+    ROW( "Check", "A. Total, no split", "Result", _Total ),
+    ROW( "Check", "B. Sum of the visual's rows (blank row included)", "Result", SUMX( VALUES( 'Category Group'[Group] ), CALCULATE( SUM( Sales[Sales] ) ) ) ),
+    ROW( "Check", "C. Keys in Sales that are not in the lookup", "Result", COUNTROWS( EXCEPT( DISTINCT( Sales[Category] ), _LookupKeys ) ) + 0 ),
+    ROW( "Check", "D. Sales on those keys", "Result", SUMX( _LostRows, Sales[Sales] ) + 0 ),
+    ROW( "Check", "E. Lookup rows", "Result", COUNTROWS( 'Category Group' ) ),
+    ROW( "Check", "F. Different keys in the lookup", "Result", COUNTROWS( _LookupKeys ) )
+)

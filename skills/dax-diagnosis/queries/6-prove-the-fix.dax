@@ -1,0 +1,47 @@
+// Five cases for one fix (cause 3 in references/causes.md).
+// Expected figures were worked out from the raw rows, not from a measure.
+// Use new names for both versions: saved measures ignore a same-name override.
+// "Pass" uses ==, which tells a blank from a zero.
+DEFINE
+    MEASURE Sales[T Old] =
+        CALCULATE( [Sales Amount], Sales[Category] = "Fiction" )
+    MEASURE Sales[T New] =
+        CALCULATE( [Sales Amount], KEEPFILTERS( Sales[Category] = "Fiction" ) )
+
+EVALUATE
+SELECTCOLUMNS(
+    UNION(
+        ROW( "Case", "1 Total", "Old", [T Old], "New", [T New], "Expected", 103262 ),
+        ROW(
+            "Case", "2 One month, December 2026",
+            "Old", CALCULATE( [T Old], Sales[Month] = DATE( 2026, 12, 1 ) ),
+            "New", CALCULATE( [T New], Sales[Month] = DATE( 2026, 12, 1 ) ),
+            "Expected", 7372
+        ),
+        ROW(
+            "Case", "3 One category, Children (the fault)",
+            "Old", CALCULATE( [T Old], Sales[Category] = "Children" ),
+            "New", CALCULATE( [T New], Sales[Category] = "Children" ),
+            "Expected", BLANK()
+        ),
+        ROW(
+            "Case", "4 Blank case, January 2027 (no rows)",
+            "Old", CALCULATE( [T Old], Sales[Month] = DATE( 2027, 1, 1 ) ),
+            "New", CALCULATE( [T New], Sales[Month] = DATE( 2027, 1, 1 ) ),
+            "Expected", BLANK()
+        ),
+        ROW(
+            "Case", "5 Already right, Fiction",
+            "Old", CALCULATE( [T Old], Sales[Category] = "Fiction" ),
+            "New", CALCULATE( [T New], Sales[Category] = "Fiction" ),
+            "Expected", 103262
+        )
+    ),
+    "Case", [Case],
+    "Old", [Old],
+    "New", [New],
+    "Expected", [Expected],
+    "Old result", IF( [Old] == [Expected], "Pass", "FAIL" ),
+    "New result", IF( [New] == [Expected], "Pass", "FAIL" )
+)
+ORDER BY [Case]

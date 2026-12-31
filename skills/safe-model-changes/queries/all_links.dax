@@ -1,0 +1,16 @@
+// Every link in the model: each object and what it uses.
+// For a column, table or relationship, find it under "Uses object", then follow
+// each "Object" back through the same list until nothing new appears.
+// Links between loaded Power Query queries appear as type PARTITION. Read the queries
+// themselves for parameters and for queries that are not loaded.
+EVALUATE
+SELECTCOLUMNS(
+    INFO.CALCDEPENDENCY(),
+    "Type", [OBJECT_TYPE],
+    "Table", [TABLE],
+    "Object", [OBJECT],
+    "Uses type", [REFERENCED_OBJECT_TYPE],
+    "Uses table", [REFERENCED_TABLE],
+    "Uses object", [REFERENCED_OBJECT]
+)
+ORDER BY [Uses table], [Uses object], [Object]

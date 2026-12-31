@@ -1,0 +1,21 @@
+// Cause 2: the measure only works when exactly one month is selected.
+DEFINE
+    MEASURE Sales[T Wrong] =
+        VAR _Month = SELECTEDVALUE( Sales[Month] )
+        RETURN
+            IF( NOT ISBLANK( _Month ), CALCULATE( [Sales Amount], Sales[Month] = EDATE( _Month, -12 ) ) )
+    MEASURE Sales[T Right] =
+        SUMX(
+            VALUES( Sales[Month] ),
+            VAR _YearBefore = EDATE( Sales[Month], -12 )
+            RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+        )
+    VAR _Dec = TREATAS( { DATE( 2026, 12, 1 ) }, Sales[Month] )
+    VAR _NovDec = TREATAS( { DATE( 2026, 11, 1 ), DATE( 2026, 12, 1 ) }, Sales[Month] )
+
+EVALUATE
+UNION(
+    ROW( "Case", "December 2026", "Months selected", CALCULATE( COUNTROWS( VALUES( Sales[Month] ) ), _Dec ), "Wrong", CALCULATE( [T Wrong], _Dec ), "Right", CALCULATE( [T Right], _Dec ) ),
+    ROW( "Case", "November and December 2026", "Months selected", CALCULATE( COUNTROWS( VALUES( Sales[Month] ) ), _NovDec ), "Wrong", CALCULATE( [T Wrong], _NovDec ), "Right", CALCULATE( [T Right], _NovDec ) ),
+    ROW( "Case", "Total", "Months selected", COUNTROWS( VALUES( Sales[Month] ) ), "Wrong", [T Wrong], "Right", [T Right] )
+)

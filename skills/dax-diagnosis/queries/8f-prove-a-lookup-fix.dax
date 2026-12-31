@@ -1,0 +1,27 @@
+// Tries a corrected lookup table without changing the model.
+// 1. Type the corrected lookup in _Fixed: one row for each key, spelt as it is in Sales.
+// 2. Type the figures you expect in _Cases. Take them from outside the model, such as a till report.
+// "Total" means no split. A group that should be blank belongs in the list too, with BLANK().
+// Change the names as in 8-check-a-relationship.dax.
+DEFINE
+    VAR _Fixed =
+        SELECTCOLUMNS(
+            { ( "Fiction", "Books" ), ( "Children", "Books" ), ( "Non-fiction", "Books" ), ( "Cards and gifts", "Gifts" ) },
+            "Fixed Key", [Value1], "Fixed Group", [Value2]
+        )
+    VAR _Cases =
+        SELECTCOLUMNS(
+            { ( "Total", 289698 ), ( "Books", 242522 ), ( "Gifts", 47176 ), ( "Not a group", BLANK() ) },
+            "Case", [Value1], "Expected", [Value2]
+        )
+
+EVALUATE
+ADDCOLUMNS(
+    _Cases,
+    "Old", VAR _C = [Case] RETURN
+        IF( _C = "Total", SUM( Sales[Sales] ),
+            IF( _C IN DISTINCT( 'Category Group'[Group] ), CALCULATE( SUM( Sales[Sales] ), 'Category Group'[Group] = _C ) ) ),
+    "New", VAR _C = [Case] RETURN
+        IF( _C = "Total", SUM( Sales[Sales] ),
+            SUMX( FILTER( _Fixed, [Fixed Group] = _C ), VAR _K = [Fixed Key] RETURN SUMX( FILTER( Sales, Sales[Category] = _K ), Sales[Sales] ) ) )
+)

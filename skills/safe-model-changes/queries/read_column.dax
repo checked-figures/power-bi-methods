@@ -1,0 +1,14 @@
+// The saved definition of one column. Expression is filled in for a calculated column.
+EVALUATE
+SELECTCOLUMNS(
+    FILTER( INFO.VIEW.COLUMNS(), [Table] = "Sales" && [Name] = "Month" ),
+    "Table", [Table],
+    "Column", [Name],
+    "Type", [Type],
+    "Data type", [DataType],
+    "Expression", [Expression],
+    "Format", [FormatString],
+    "Sort by", [SortByColumn],
+    "Folder", [DisplayFolder],
+    "Hidden", [IsHidden]
+)

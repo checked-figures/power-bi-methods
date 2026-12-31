@@ -1,0 +1,14 @@
+// When each table last loaded its data. For a Power Query change, the changed table and every
+// table built from the same query should show a time after the change.
+// If a time has not moved on, the refresh failed or never ran, and the figures are the old ones.
+EVALUATE
+SELECTCOLUMNS(
+    NATURALINNERJOIN(
+        SELECTCOLUMNS( INFO.VIEW.TABLES(), "TableID", [ID] + 0, "Table", [Name] ),
+        SELECTCOLUMNS( INFO.PARTITIONS(), "TableID", [TableID] + 0, "Partition", [Name], "Refreshed", [RefreshedTime] )
+    ),
+    "Table", [Table],
+    "Partition", [Partition],
+    "Refreshed", [Refreshed]
+)
+ORDER BY [Table]

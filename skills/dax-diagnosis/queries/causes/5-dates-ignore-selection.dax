@@ -1,0 +1,20 @@
+// Cause 5: the end date comes from all the data, not from the selected month.
+DEFINE
+    MEASURE Sales[T Wrong End] = CALCULATE( MAX( Sales[Month] ), REMOVEFILTERS( Sales ) )
+    MEASURE Sales[T Right End] = MAX( Sales[Month] )
+    MEASURE Sales[T Wrong] =
+        VAR _End = [T Wrong End]
+        RETURN CALCULATE( [Sales Amount], Sales[Month] >= DATE( YEAR( _End ), 1, 1 ), Sales[Month] <= _End )
+    MEASURE Sales[T Right] =
+        VAR _End = [T Right End]
+        RETURN CALCULATE( [Sales Amount], Sales[Month] >= DATE( YEAR( _End ), 1, 1 ), Sales[Month] <= _End )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Sales[Month],
+    "Wrong", [T Wrong],
+    "Test: end date used", [T Wrong End],
+    "Test: end date wanted", [T Right End],
+    "Right", [T Right]
+)
+ORDER BY Sales[Month]

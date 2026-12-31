@@ -1,0 +1,10 @@
+// Lists what each measure uses: other measures, columns and tables.
+EVALUATE
+SELECTCOLUMNS(
+    FILTER( INFO.CALCDEPENDENCY(), [OBJECT_TYPE] = "MEASURE" ),
+    "Measure", [OBJECT],
+    "Uses type", [REFERENCED_OBJECT_TYPE],
+    "Uses table", [REFERENCED_TABLE],
+    "Uses", [REFERENCED_OBJECT]
+)
+ORDER BY [Measure], [Uses type], [Uses]

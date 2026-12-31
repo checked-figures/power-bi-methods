@@ -1,0 +1,11 @@
+// Shows every measure in one chain side by side, lowest first.
+// The first column that is wrong is the measure to look at.
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Month], "All months" ),
+    "1 Sales Amount", [Sales Amount],
+    "2 Sales Last Year", [Sales Last Year],
+    "3 Change on Last Year", [Change on Last Year],
+    "4 Months Up on Last Year", [Months Up on Last Year]
+)
+ORDER BY [All months], Sales[Month]

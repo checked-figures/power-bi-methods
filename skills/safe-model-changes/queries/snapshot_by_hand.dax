@@ -1,0 +1,38 @@
+// Before and after figures, for use without the snapshot tool. Run the SAME text both times.
+// One row for the total, one per month and one per category, all in one result.
+// List the changed measure, everything that uses it, and some that should not move.
+// It keeps a row even when every measure in it is blank. SUMMARIZECOLUMNS would drop it.
+DEFINE
+    VAR _Total = ROW( "Slice", "Total", "Member", "All" )
+    VAR _Months = VALUES( Sales[Month] )
+    VAR _Categories = VALUES( Sales[Category] )
+
+EVALUATE
+UNION(
+    ADDCOLUMNS(
+        _Total,
+        "Sales Amount", [Sales Amount],
+        "Sales Last Year", [Sales Last Year],
+        "Change on Last Year", [Change on Last Year],
+        "Months Up on Last Year", [Months Up on Last Year]
+    ),
+    SELECTCOLUMNS(
+        _Months,
+        "Slice", "Month",
+        "Member", FORMAT( Sales[Month], "yyyy-mm-dd" ),
+        "Sales Amount", [Sales Amount],
+        "Sales Last Year", [Sales Last Year],
+        "Change on Last Year", [Change on Last Year],
+        "Months Up on Last Year", [Months Up on Last Year]
+    ),
+    SELECTCOLUMNS(
+        _Categories,
+        "Slice", "Category",
+        "Member", Sales[Category] & "",
+        "Sales Amount", [Sales Amount],
+        "Sales Last Year", [Sales Last Year],
+        "Change on Last Year", [Change on Last Year],
+        "Months Up on Last Year", [Months Up on Last Year]
+    )
+)
+ORDER BY [Slice], [Member]

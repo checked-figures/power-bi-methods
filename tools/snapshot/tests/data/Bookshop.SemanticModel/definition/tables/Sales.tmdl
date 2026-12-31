@@ -1,0 +1,75 @@
+/// Made-up monthly sales for an invented bookshop. One row = one category in one month.
+table Sales
+	lineageTag: 8f11f11f-d7db-452b-bb17-7313e0947847
+
+	/// Total sales.
+	measure 'Sales Amount' = SUM( Sales[Sales] )
+		formatString: £#,##0
+		lineageTag: 9dc5f956-6aef-43af-a813-c1a3fee7aa62
+
+	/// Total sales target.
+	measure 'Sales Target' = SUM( Sales[Target] )
+		formatString: £#,##0
+		lineageTag: 04222635-f935-4b9e-9c1c-3e23dd3a13c8
+
+	/// Same months, one year earlier. Blank where there are no figures.
+	measure 'Sales Last Year' =
+			SUMX(
+				VALUES( Sales[Month] ),
+				VAR _YearBefore = EDATE( Sales[Month], -12 )
+				RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+			)
+		formatString: £#,##0
+		lineageTag: 5f2786fb-c67d-4634-af30-7005dbaf553a
+
+	/// Sales less last year, only for months that have a last year.
+	measure 'Change on Last Year' =
+			SUMX(
+				VALUES( Sales[Month] ),
+				IF( NOT ISBLANK( [Sales Last Year] ), [Sales Amount] - [Sales Last Year] )
+			)
+		formatString: £#,##0;-£#,##0;£0
+		lineageTag: 1ccbc1d0-2701-416a-8d10-75570b88c2a3
+
+	/// Number of months that beat the same month last year.
+	measure 'Months Up on Last Year' = COUNTROWS( FILTER( VALUES( Sales[Month] ), [Change on Last Year] > 0 ) )
+		formatString: 0
+		lineageTag: 99a03fbd-3669-42f3-b995-de547c75fcc3
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 97ad134d-e9f2-40fd-bebd-4e2a66040ab7
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category
+		dataType: string
+		lineageTag: 1dd22e8d-bb17-4b97-92a9-ca8bd4a5acbf
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column Sales
+		dataType: int64
+		formatString: 0
+		lineageTag: 96e1dd2f-3d65-444a-b3a2-665d78d3d747
+		summarizeBy: none
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = User
+
+	column Target
+		dataType: int64
+		formatString: 0
+		lineageTag: 58196405-473d-4210-8ffd-c12ddc8bf85a
+		summarizeBy: none
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = User
+

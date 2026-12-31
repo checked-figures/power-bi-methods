@@ -1,0 +1,19 @@
+// Cause 6: a variable is worked out once, so CALCULATE cannot change it afterwards.
+DEFINE
+    MEASURE Sales[T Wrong Last Year] =
+        VAR _Sales = [Sales Amount]
+        VAR _YearBefore = EDATE( MAX( Sales[Month] ), -12 )
+        RETURN CALCULATE( _Sales, Sales[Month] = _YearBefore )
+    MEASURE Sales[T Right Last Year] =
+        VAR _YearBefore = EDATE( MAX( Sales[Month] ), -12 )
+        RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Sales[Month],
+    "Wrong last year", [T Wrong Last Year],
+    "Test: this year", [Sales Amount],
+    "Wrong change", [Sales Amount] - [T Wrong Last Year],
+    "Right last year", [T Right Last Year]
+)
+ORDER BY Sales[Month]

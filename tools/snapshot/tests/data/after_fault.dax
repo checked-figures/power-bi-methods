@@ -1,0 +1,69 @@
+// Written by snapshot.py. Run it unchanged, before and after the change, and save the whole result.
+//   M1 = Sales Last Year
+//   M2 = Change on Last Year
+//   M3 = Months Up on Last Year
+//   M4 = Sales Amount
+//   M5 = Sales Target
+// Test stand-in for a real change: redefines the changed measure and every measure that uses it.
+DEFINE
+    MEASURE 'Sales'[Sales Last Year] =
+COALESCE(
+SUMX(
+				VALUES( Sales[Month] ),
+				VAR _YearBefore = EDATE( Sales[Month], -12 )
+				RETURN CALCULATE( [Sales Amount], Sales[Month] = _YearBefore )
+			),
+0
+)
+
+    MEASURE 'Sales'[Change on Last Year] =
+SUMX(
+				VALUES( Sales[Month] ),
+				IF( NOT ISBLANK( [Sales Last Year] ), [Sales Amount] - [Sales Last Year] )
+			)
+
+    MEASURE 'Sales'[Months Up on Last Year] =
+COUNTROWS( FILTER( VALUES( Sales[Month] ), [Change on Last Year] > 0 ) )
+
+EVALUATE
+VAR _RunAt = FORMAT( UTCNOW(), "yyyy-mm-dd hh:nn:ss", "en-US" )
+RETURN
+UNION(
+    SELECTCOLUMNS(
+        ADDCOLUMNS(
+            ROW( "@Row", 1 ),
+            "@1", [Sales Last Year],
+            "@2", [Change on Last Year],
+            "@3", [Months Up on Last Year],
+            "@4", [Sales Amount],
+            "@5", [Sales Target]
+        ),
+        "Plan", "7865fa3143a7", "Run at", _RunAt,
+        "Slice", "Total", "Rows in slice", 1,
+        "Member", "Total",
+        "M1", [@1], "M1 state", SWITCH( TRUE(), ISBLANK( [@1] ), "blank", ISTEXT( [@1] ), "text", ISLOGICAL( [@1] ), "logical", ISNUMBER( [@1] ), "number", "other" ),
+        "M2", [@2], "M2 state", SWITCH( TRUE(), ISBLANK( [@2] ), "blank", ISTEXT( [@2] ), "text", ISLOGICAL( [@2] ), "logical", ISNUMBER( [@2] ), "number", "other" ),
+        "M3", [@3], "M3 state", SWITCH( TRUE(), ISBLANK( [@3] ), "blank", ISTEXT( [@3] ), "text", ISLOGICAL( [@3] ), "logical", ISNUMBER( [@3] ), "number", "other" ),
+        "M4", [@4], "M4 state", SWITCH( TRUE(), ISBLANK( [@4] ), "blank", ISTEXT( [@4] ), "text", ISLOGICAL( [@4] ), "logical", ISNUMBER( [@4] ), "number", "other" ),
+        "M5", [@5], "M5 state", SWITCH( TRUE(), ISBLANK( [@5] ), "blank", ISTEXT( [@5] ), "text", ISLOGICAL( [@5] ), "logical", ISNUMBER( [@5] ), "number", "other" )
+    ),
+    SELECTCOLUMNS(
+        ADDCOLUMNS(
+            VALUES( 'Sales'[Month] ),
+            "@1", [Sales Last Year],
+            "@2", [Change on Last Year],
+            "@3", [Months Up on Last Year],
+            "@4", [Sales Amount],
+            "@5", [Sales Target]
+        ),
+        "Plan", "7865fa3143a7", "Run at", _RunAt,
+        "Slice", "Sales[Month]", "Rows in slice", COUNTROWS( VALUES( 'Sales'[Month] ) ),
+        "Member", IF( ISBLANK( 'Sales'[Month] ), "(blank)", FORMAT( 'Sales'[Month], "yyyy-mm-dd hh:nn:ss", "en-US" ) ),
+        "M1", [@1], "M1 state", SWITCH( TRUE(), ISBLANK( [@1] ), "blank", ISTEXT( [@1] ), "text", ISLOGICAL( [@1] ), "logical", ISNUMBER( [@1] ), "number", "other" ),
+        "M2", [@2], "M2 state", SWITCH( TRUE(), ISBLANK( [@2] ), "blank", ISTEXT( [@2] ), "text", ISLOGICAL( [@2] ), "logical", ISNUMBER( [@2] ), "number", "other" ),
+        "M3", [@3], "M3 state", SWITCH( TRUE(), ISBLANK( [@3] ), "blank", ISTEXT( [@3] ), "text", ISLOGICAL( [@3] ), "logical", ISNUMBER( [@3] ), "number", "other" ),
+        "M4", [@4], "M4 state", SWITCH( TRUE(), ISBLANK( [@4] ), "blank", ISTEXT( [@4] ), "text", ISLOGICAL( [@4] ), "logical", ISNUMBER( [@4] ), "number", "other" ),
+        "M5", [@5], "M5 state", SWITCH( TRUE(), ISBLANK( [@5] ), "blank", ISTEXT( [@5] ), "text", ISLOGICAL( [@5] ), "logical", ISNUMBER( [@5] ), "number", "other" )
+    )
+)
+ORDER BY [Slice], [Member]

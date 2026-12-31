@@ -1,0 +1,14 @@
+// Cause 8: the total is worked out afresh, so it is not the sum of the rows.
+// Shortfall = how far sales fell below target, counting only months that missed.
+DEFINE
+    MEASURE Sales[T Wrong] = MAX( [Sales Target] - [Sales Amount], 0 )
+    MEASURE Sales[T Right] = SUMX( VALUES( Sales[Month] ), MAX( [Sales Target] - [Sales Amount], 0 ) )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Month], "Is total" ),
+    "Wrong", [T Wrong],
+    "Test: sum of the rows", SUMX( VALUES( Sales[Month] ), [T Wrong] ),
+    "Right", [T Right]
+)
+ORDER BY [Is total], Sales[Month]

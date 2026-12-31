@@ -1,0 +1,16 @@
+// The saved definition of one measure. Keep the result before the change (it is the way back),
+// and run it again afterwards to read the new expression back.
+EVALUATE
+SELECTCOLUMNS(
+    FILTER( INFO.VIEW.MEASURES(), [Name] = "Sales Last Year" ),
+    "Table", [Table],
+    "Measure", [Name],
+    "Expression", [Expression],
+    "Length", LEN( [Expression] ),
+    "Format", [FormatString],
+    "Dynamic format", [FormatStringDefinition],
+    "Folder", [DisplayFolder],
+    "Description", [Description],
+    "Hidden", [IsHidden],
+    "State", [State]
+)

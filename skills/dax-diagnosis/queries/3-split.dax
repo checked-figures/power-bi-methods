@@ -1,0 +1,23 @@
+// Splits a figure by month and by category, with totals, beside a working from the raw rows.
+// The "raw rows" columns must not use the measure under test, or any measure that it uses.
+// Pair 1 is a plain sum. Pair 2 is a worked example for a measure that is not a plain sum:
+// it adds up the rows whose month, moved on by a year, is one of the months selected.
+// Keep the pair that suits your measure, and change it to match what the figure should mean.
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Month], "All months" ),
+    ROLLUPADDISSUBTOTAL( Sales[Category], "All categories" ),
+    "Row count", COUNTROWS( Sales ),
+    "Sales Amount", [Sales Amount],
+    "Sales, raw rows", SUMX( Sales, Sales[Sales] ),
+    "Sales Last Year", [Sales Last Year],
+    "Last year, raw rows",
+        SUMX(
+            FILTER(
+                CALCULATETABLE( Sales, REMOVEFILTERS( Sales[Month] ) ),
+                EDATE( Sales[Month], 12 ) IN VALUES( Sales[Month] )
+            ),
+            Sales[Sales]
+        )
+)
+ORDER BY [All months], Sales[Month], [All categories], Sales[Category]

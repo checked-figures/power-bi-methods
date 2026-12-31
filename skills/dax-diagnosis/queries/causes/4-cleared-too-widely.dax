@@ -1,0 +1,18 @@
+// Cause 4: the measure clears more filters than it should.
+DEFINE
+    MEASURE Sales[T Wrong] =
+        DIVIDE( [Sales Amount], CALCULATE( [Sales Amount], REMOVEFILTERS( Sales ) ) )
+    MEASURE Sales[T Right] =
+        DIVIDE( [Sales Amount], CALCULATE( [Sales Amount], REMOVEFILTERS( Sales[Category] ) ) )
+    VAR _Dec = TREATAS( { DATE( 2026, 12, 1 ) }, Sales[Month] )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    ROLLUPADDISSUBTOTAL( Sales[Category], "Is total" ),
+    _Dec,
+    "Wrong", [T Wrong],
+    "Test: divided by", CALCULATE( [Sales Amount], REMOVEFILTERS( Sales ) ),
+    "Test: month's sales", CALCULATE( [Sales Amount], REMOVEFILTERS( Sales[Category] ) ),
+    "Right", [T Right]
+)
+ORDER BY [Is total], Sales[Category]

@@ -1,0 +1,12 @@
+// The saved query or DAX behind one table: one row per partition (a table's stored parts).
+// Read it before sharing the result: a query can show server names and file paths.
+EVALUATE
+VAR _TableID = MAXX( FILTER( INFO.VIEW.TABLES(), [Name] = "Sales" ), [ID] )
+RETURN
+    SELECTCOLUMNS(
+        FILTER( INFO.PARTITIONS(), [TableID] = _TableID ),
+        "Partition", [Name],
+        "Definition", [QueryDefinition],
+        "Length", LEN( [QueryDefinition] ),
+        "Refreshed", [RefreshedTime]
+    )

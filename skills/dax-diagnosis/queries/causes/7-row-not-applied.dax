@@ -1,0 +1,13 @@
+// Cause 7: a sum inside an iterator ignores the row the iterator is on.
+DEFINE
+    MEASURE Sales[T Wrong] = MAXX( VALUES( Sales[Month] ), SUM( Sales[Sales] ) )
+    MEASURE Sales[T Right] = MAXX( VALUES( Sales[Month] ), CALCULATE( SUM( Sales[Sales] ) ) )
+
+EVALUATE
+ROW(
+    "Wrong", [T Wrong],
+    "Test: plain total", SUM( Sales[Sales] ),
+    "Test: different values without CALCULATE", COUNTROWS( DISTINCT( SELECTCOLUMNS( VALUES( Sales[Month] ), "v", SUM( Sales[Sales] ) ) ) ),
+    "Test: different values with CALCULATE", COUNTROWS( DISTINCT( SELECTCOLUMNS( VALUES( Sales[Month] ), "v", CALCULATE( SUM( Sales[Sales] ) ) ) ) ),
+    "Right", [T Right]
+)

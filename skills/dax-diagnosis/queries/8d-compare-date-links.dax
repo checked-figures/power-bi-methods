@@ -1,0 +1,12 @@
+// The same months by each date column, and through the calendar as the visual sees them.
+// If "Through the calendar" follows the second column, the wrong date link is active.
+// Only for a table with two date columns. With one, there is no second link to compare, so skip this query.
+// Change the names: 'Calendar'[Calendar Month], Sales[Month], Sales[Paid Month], Sales[Sales].
+EVALUATE
+ADDCOLUMNS(
+    DISTINCT( 'Calendar'[Calendar Month] ),
+    "Through the calendar", CALCULATE( SUM( Sales[Sales] ) ),
+    "By month of sale", VAR _M = 'Calendar'[Calendar Month] RETURN SUMX( FILTER( ALL( Sales ), Sales[Month] = _M ), Sales[Sales] ),
+    "By month paid", VAR _M = 'Calendar'[Calendar Month] RETURN SUMX( FILTER( ALL( Sales ), Sales[Paid Month] = _M ), Sales[Sales] )
+)
+ORDER BY 'Calendar'[Calendar Month]

@@ -1,0 +1,23 @@
+// Cause 5, second form: the dates have a start but no end, so later months are counted too.
+// The measure should give sales for three months, ending with the month on the row.
+DEFINE
+    MEASURE Sales[T Wrong] =
+        CALCULATE( [Sales Amount], Sales[Month] > EDATE( MAX( Sales[Month] ), -3 ) )
+    MEASURE Sales[T Right] =
+        VAR _End = MAX( Sales[Month] )
+        RETURN CALCULATE( [Sales Amount], Sales[Month] > EDATE( _End, -3 ), Sales[Month] <= _End )
+    MEASURE Sales[T Wrong Months] =
+        CALCULATE( DISTINCTCOUNT( Sales[Month] ), Sales[Month] > EDATE( MAX( Sales[Month] ), -3 ) )
+    MEASURE Sales[T Right Months] =
+        VAR _End = MAX( Sales[Month] )
+        RETURN CALCULATE( DISTINCTCOUNT( Sales[Month] ), Sales[Month] > EDATE( _End, -3 ), Sales[Month] <= _End )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Sales[Month],
+    "Wrong", [T Wrong],
+    "Test: months counted", [T Wrong Months],
+    "Test: months wanted", [T Right Months],
+    "Right", [T Right]
+)
+ORDER BY Sales[Month]

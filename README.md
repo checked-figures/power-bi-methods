@@ -11,6 +11,7 @@ Each write-up says what was tested, in which version, and what was not tested. A
 | [Hover boxes on an HTML card, and PDF export](write-ups/hover-boxes-and-pdf-export.md) | Add a hover box to a card built from one DAX measure, and choose the edition of the visual that exports from the Power BI website | [Example Bookshop](samples/example-bookshop) |
 | [Checking an AI assistant's changes to a Power BI model](write-ups/checking-ai-changes.md) | Find the figures that moved when they should not have, with a worked example and a prompt to reuse | [Example Bookshop Checks](samples/checking-changes) |
 | [Five ways a Power BI test can mislead you](write-ups/five-ways-a-test-can-mislead-you.md) | Checks that pass when something is wrong, or raise a false alarm, and how to avoid each one | [Example Bookshop Checks](samples/checking-changes) |
+| [Blank Deneb visual: what to check, in order](write-ups/blank-deneb-visual.md) | Find out why a Deneb chart is empty, what does not cause it, and why working charts can go missing from a PDF | [Blank Deneb](samples/blank-deneb) |
 
 ## Skills
 
@@ -36,7 +37,7 @@ To use one, copy its whole folder to where your assistant keeps its skills. Othe
 2. Open the `.pbip` file in Power BI Desktop.
 3. If the visuals are blank, choose **Refresh now**.
 
-The Example Bookshop sample uses the HTML Content visuals by Daniel Marsh-Patrick, which Power BI Desktop loads from AppSource. They are not included here.
+The Example Bookshop sample uses the HTML Content visuals, and the Blank Deneb sample uses the Deneb visual. All are by Daniel Marsh-Patrick, and Power BI Desktop loads them from AppSource. They are not included here.
 
 ## Licence
 
@@ -44,4 +45,4 @@ The Example Bookshop sample uses the HTML Content visuals by Daniel Marsh-Patric
 - Write-ups: [CC BY 4.0](LICENSE-write-ups.md).
 - `CY25SU11.json` in the samples is Microsoft's standard report theme, which Power BI Desktop saves with a report. It is not ours and is not covered by these licences.
 
-This is an independent project. It is not connected with or endorsed by Microsoft or the author of HTML Content.
+This is an independent project. It is not connected with or endorsed by Microsoft or the author of HTML Content and Deneb.

@@ -108,6 +108,28 @@ If you compare in Excel, use `EXACT`, not `=`. Excel treats an empty cell as equ
 
 Each figure that moved is either on your expected list or a reason to stop.
 
+## Split by category as well as by month
+
+A month's total can hide a move inside it. To show this, we added a category to a copy of the sample. It sells £500 a month from June 2026, so it has no last year. Then we made the same change.
+
+| June to December 2026 | Figures that moved |
+|---|---|
+| Split by month | 0 |
+| Split by month and category | **21** |
+
+All 21 are in the new category: three measures in each of seven months. This is December 2026:
+
+| December 2026 | Before | After |
+|---|---|---|
+| Change on Last Year, all categories | £576 | £576 |
+| Change on Last Year, new category | Blank | **£500** |
+
+The month's total already included the new category's £500, so it had nothing to show. Split by month alone, the check still catches this change, because the 2025 figures move. It gives no sign that the new category is affected.
+
+So record the figures by category too, and make sure the test data has an item with sales this year and none last year. With the [snapshot tool](../tools/snapshot), add `--by "Sales[Category]"`.
+
+The idea of testing an item with no last year came from a reply on the Microsoft Fabric Community forum.
+
 ## The fix
 
 Leave the original measure alone, and add a separate one for the card:
@@ -129,7 +151,7 @@ We have not measured how much this changes an assistant's answers. It asks for t
 ## What this check cannot tell you
 
 - **Whether the figures were right to begin with.** It shows what moved, not what is correct.
-- **Anything you left out.** We compared months, not book categories. A fault that only shows for one category could be missed.
+- **Anything you left out.** The main example splits by month only. Splitting by category found moves that the months did not show, and another split, such as by shop or customer, could find more.
 - **Whether the page looks right.** Look at the report as well.
 - **What future data will do.** A fault that today's data does not trigger will not show.
 
@@ -149,3 +171,5 @@ We have not measured how much this changes an assistant's answers. It asks for t
 ## What we tested
 
 Tested on 31 December 2026 on the sample model, open in Power BI Desktop. We worked out the before and after figures separately from the raw data, and all of them matched. We ran the queries through a script connected to the open model, not by hand in DAX query view.
+
+The category test was done on 1 January 2027, on a copy of the sample with the extra category added. The sample you download does not include that category.

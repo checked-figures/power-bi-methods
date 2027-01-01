@@ -1,0 +1,137 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c0f60000000a00000002",
+  "position": {
+    "x": 434,
+    "y": 76,
+    "z": 2,
+    "height": 400,
+    "width": 412,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dots 3000"
+                    }
+                  },
+                  "Property": "Dot"
+                }
+              },
+              "queryRef": "Dots 3000.Dot",
+              "nativeQueryRef": "Dot"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dots 3000"
+                    }
+                  },
+                  "Property": "Pages 3000"
+                }
+              },
+              "queryRef": "Dots 3000.Pages 3000",
+              "nativeQueryRef": "Pages 3000"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dots 3000"
+                    }
+                  },
+                  "Property": "Price 3000"
+                }
+              },
+              "queryRef": "Dots 3000.Price 3000",
+              "nativeQueryRef": "Price 3000"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"mark\": {\n    \"type\": \"circle\",\n    \"color\": \"#C8553D\",\n    \"opacity\": 1,\n    \"size\": 32\n  },\n  \"encoding\": {\n    \"x\": {\n      \"field\": \"Pages 3000\",\n      \"type\": \"quantitative\",\n      \"scale\": {\n        \"domain\": [\n          0,\n          100\n        ]\n      },\n      \"axis\": {\n        \"title\": null,\n        \"tickCount\": 5\n      }\n    },\n    \"y\": {\n      \"field\": \"Price 3000\",\n      \"type\": \"quantitative\",\n      \"scale\": {\n        \"domain\": [\n          0,\n          100\n        ]\n      },\n      \"axis\": {\n        \"title\": null,\n        \"tickCount\": 5\n      }\n    }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"font\": \"Segoe UI\", \"view\": {\"stroke\": null}, \"axis\": {\"labelFontSize\": 12, \"labelColor\": \"#1F2933\"}}'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Deneb, 3,000 dots'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

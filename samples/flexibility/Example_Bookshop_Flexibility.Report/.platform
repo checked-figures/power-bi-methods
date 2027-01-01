@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Example_Bookshop_Flexibility"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2bbf7c5e-baf0-4774-907b-4b2b155ad896"
+  }
+}

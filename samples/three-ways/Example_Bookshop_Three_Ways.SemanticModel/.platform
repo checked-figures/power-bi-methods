@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Example_Bookshop_Three_Ways"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "99e16ae6-624c-449e-9b80-bcc91ae8e42f"
+  }
+}

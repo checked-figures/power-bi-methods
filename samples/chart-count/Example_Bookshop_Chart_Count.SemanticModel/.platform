@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Example_Bookshop_Chart_Count"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "adf186eb-c55c-45d8-ab9d-4b96ff299e04"
+  }
+}

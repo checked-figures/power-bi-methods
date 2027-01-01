@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Example_Bookshop_Chart_Count"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b2e73c23-4a2b-4cfb-9e52-9e9a0e2062b9"
+  }
+}

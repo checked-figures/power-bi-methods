@@ -1,0 +1,114 @@
+/// Made-up till takings for 2026, one row for each hour of each day. Separate from the Sales table.
+table Till
+	lineageTag: 04838190-63cc-4b90-b7c8-99a0f0ecb2cc
+
+	measure 'Typical Takings' =
+			MEDIANX( VALUES( Till[Date] ), CALCULATE( SUM( Till[Takings] ) ) )
+		formatString: £#,##0
+		lineageTag: 3c57b598-5378-4b10-aa89-b33a7651691c
+
+	measure 'Busiest Takings' =
+			MAXX( ALL( Till[Weekday], Till[Weekday No], Till[Hour] ), [Typical Takings] )
+		lineageTag: 303cc234-e874-4f9a-a128-c7d703e6fd92
+
+	measure 'Cell Colour' =
+			VAR _R = DIVIDE( [Typical Takings], [Busiest Takings] )
+			RETURN SWITCH( TRUE(), ISBLANK( _R ), BLANK(), _R = 1, "#C8553D", _R < 0.25, "#E3EEF4", _R < 0.4, "#BBD5E2", _R < 0.55, "#8DB8CD", _R < 0.7, "#5A95B2", "#2B6C8F" )
+		lineageTag: 5d1ebaaa-9773-4878-96f2-96df27134148
+
+	measure 'Cell Text Colour' =
+			IF( DIVIDE( [Typical Takings], [Busiest Takings] ) < 0.55, "#1F2933", "#FFFFFF" )
+		lineageTag: 4b28062f-6a47-4d9e-9cc2-0f1b8f813f7a
+
+	measure 'Day Takings' =
+			SUM( Till[Takings] )
+		formatString: £#,##0
+		lineageTag: 7a2a2362-7df8-415a-85cc-dd377dad50e2
+
+	measure 'Dot Position' =
+			AVERAGE( Till[Spread Position] )
+		formatString: 0.00
+		lineageTag: 9e85bb17-1357-4428-ba72-28249dffc7d6
+
+	measure 'Hour Grid HTML' =
+			VAR _Hours = ALL( Till[Hour] )
+			VAR _Head = CONCATENATEX( _Hours, "<div style='flex:1;text-align:center;'>" & Till[Hour] & "</div>", "", Till[Hour], ASC )
+			VAR _Rows = CONCATENATEX( ALL( Till[Weekday], Till[Weekday No] ),
+				"<div style='display:flex;height:52px;'><div style='width:38px;align-self:center;'>" & Till[Weekday] & "</div>"
+					& CONCATENATEX( _Hours, "<div style='flex:1;display:flex;align-items:center;justify-content:center;margin:1px;background:" & [Cell Colour] & ";color:" & [Cell Text Colour] & IF( [Typical Takings] = [Busiest Takings], ";outline:3px solid #1F2933;font-weight:700", "" ) & ";'>" & FORMAT( [Typical Takings], "0" ) & "</div>", "", Till[Hour], ASC ) & "</div>",
+				"", Till[Weekday No], ASC )
+			RETURN "<div style='font-family:Segoe UI,sans-serif;font-size:12px;color:#1F2933;padding:4px 8px;'><div style='display:flex;'><div style='width:38px;'></div>" & _Head & "</div>" & _Rows & "<div style='margin-top:8px;'>Typical £ an hour. Outlined: the busiest hour.</div></div>"
+		lineageTag: 3efae1a1-8863-47b4-a780-74c114f1fb49
+
+	measure 'Day Dots HTML' =
+			VAR _Days = ADDCOLUMNS( SUMMARIZE( ALL( Till ), Till[Date], Till[Weekday No], Till[Spread Position] ), "@T", CALCULATE( SUM( Till[Takings] ), ALLEXCEPT( Till, Till[Date] ) ) )
+			VAR _Top = 1500
+			VAR _Dots = CONCATENATEX( _Days, "M" & FORMAT( 34 + ( Till[Spread Position] - 0.5 ) / 7 * 360, "0.0" ) & " " & FORMAT( 440 - DIVIDE( [@T], _Top ) * 425, "0.0" ) & "h0", "" )
+			VAR _Boxes = CONCATENATEX( ALL( Till[Weekday], Till[Weekday No] ),
+				VAR _N = Till[Weekday No]
+				VAR _D = FILTER( _Days, Till[Weekday No] = _N )
+				VAR _Q1 = PERCENTILEX.INC( _D, [@T], 0.25 )
+				VAR _Q2 = PERCENTILEX.INC( _D, [@T], 0.5 )
+				VAR _Q3 = PERCENTILEX.INC( _D, [@T], 0.75 )
+				RETURN "<rect x='" & FORMAT( 34 + ( ( _N - 0.38 ) - 0.5 ) / 7 * 360, "0.0" ) & "' y='" & FORMAT( 440 - DIVIDE( _Q3, _Top ) * 425, "0.0" ) & "' width='39' height='" & FORMAT( DIVIDE( _Q3 - _Q1, _Top ) * 425, "0.0" ) & "' fill='#BBD5E2'/><path d='M" & FORMAT( 34 + ( ( _N - 0.38 ) - 0.5 ) / 7 * 360, "0.0" ) & " " & FORMAT( 440 - DIVIDE( _Q2, _Top ) * 425, "0.0" ) & "h39' stroke='#1F2933' stroke-width='3'/><text x='" & FORMAT( 34 + ( _N - 0.5 ) / 7 * 360, "0.0" ) & "' y='458' text-anchor='middle'>" & Till[Weekday] & "</text>",
+				"", Till[Weekday No], ASC )
+			VAR _Axis = CONCATENATEX( { 0, 500, 1000, 1500 }, "<text x='2' y='" & FORMAT( 440 - DIVIDE( [Value], _Top ) * 425, "0.0" ) & "'>£" & [Value] & "</text>", "" )
+			RETURN "<svg viewBox='0 0 400 465' style='width:100%;height:auto;font-family:Segoe UI,sans-serif;font-size:11px;'>" & _Boxes & "<path d='" & _Dots & "' stroke='#C8553D' stroke-opacity='0.55' stroke-width='5' stroke-linecap='round' fill='none'/>" & _Axis & "</svg>"
+		lineageTag: c2e878d0-508b-4d6f-9dfd-a75435e4000c
+
+	column 'Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: f5b5ed9e-d7ae-4d98-aaad-769087a8e8c1
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column 'Hour'
+		dataType: int64
+		formatString: 0
+		lineageTag: a693e65c-4356-44fb-bfcd-9b4b1e837c0c
+		summarizeBy: none
+		sourceColumn: [Hour]
+
+	column 'Weekday No'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3707900b-b2b0-43d1-b92e-bf673cc06075
+		summarizeBy: none
+		sourceColumn: [Weekday No]
+
+	column 'Weekday'
+		dataType: string
+		lineageTag: 70ca6ce9-a4ff-4146-b23a-44dc781e413c
+		summarizeBy: none
+		sourceColumn: [Weekday]
+		sortByColumn: 'Weekday No'
+
+	column 'Takings'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: a0faa3d6-0d89-46b8-8c6d-f7b7e519b77f
+		summarizeBy: none
+		sourceColumn: [Takings]
+
+	column 'Spread Position'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 57f13bff-924f-4eb1-b8f4-11039bf8ddee
+		summarizeBy: none
+		sourceColumn: [Spread Position]
+
+	partition Till = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+					GENERATE( CALENDAR( DATE( 2026, 1, 1 ), DATE( 2026, 12, 31 ) ), SELECTCOLUMNS( GENERATESERIES( 9, 17, 1 ), "@H", [Value] ) ),
+					"Date", [Date],
+					"Hour", [@H],
+					"Weekday No", WEEKDAY( [Date], 2 ),
+					"Weekday", FORMAT( [Date], "ddd" ),
+					"Takings", INT( SWITCH( WEEKDAY( [Date], 2 ), 1, 40, 2, 44, 3, 50, 4, 54, 5, 66, 6, 110, 72 )
+						* SWITCH( [@H], 9, 0.5, 10, 0.8, 11, 1.1, 12, 1.4, 13, 1.5, 14, 1.3, 15, 1.2, 16, 1, 0.6 )
+						* ( 1 + 0.25 * SIN( INT( [Date] ) * 7.7 ) + 0.3 * SIN( INT( [Date] ) * 12.9898 + [@H] * 78.233 ) ) ),
+					"Spread Position", WEEKDAY( [Date], 2 ) + 0.3 * SIN( INT( [Date] ) * 3.7 ) )
+

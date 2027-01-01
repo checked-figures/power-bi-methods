@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Example_Bookshop_Three_Ways"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ef1a5fb1-6abf-4eec-b5e7-693116350ae0"
+  }
+}

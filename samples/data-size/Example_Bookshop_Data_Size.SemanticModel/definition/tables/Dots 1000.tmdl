@@ -1,0 +1,48 @@
+/// Made-up orders for the data size test: 1000 rows, one dot each.
+table 'Dots 1000'
+	lineageTag: 911bae24-d22f-46a9-8294-5c92bdcc1077
+
+	measure 'Pages 1000' =
+			SUM( 'Dots 1000'[Pages] )
+		formatString: 0.0
+		lineageTag: c657b895-e543-4100-ad04-a36f688250a6
+
+	measure 'Price 1000' =
+			SUM( 'Dots 1000'[Price] )
+		formatString: 0.0
+		lineageTag: 51babf9e-5e0e-49f7-93a8-144ae8397259
+
+	measure 'Dots HTML 1000' =
+			VAR _Dots = CONCATENATEX( 'Dots 1000', "M" & FORMAT( 50 + 'Dots 1000'[Pages] * 11, "0.0" ) & " " & FORMAT( 520 - 'Dots 1000'[Price] * 5, "0.0" ) & "h0", "" )
+			VAR _X = CONCATENATEX( GENERATESERIES( 0, 100, 20 ), "<text x='" & 50 + [Value] * 11 & "' y='545' text-anchor='middle'>" & [Value] & "</text>", "" )
+			VAR _Y = CONCATENATEX( GENERATESERIES( 0, 100, 20 ), "<text x='40' y='" & 524 - [Value] * 5 & "' text-anchor='end'>" & [Value] & "</text>", "" )
+			RETURN "<svg viewBox='0 0 1200 560' style='width:100%;height:auto;font-family:Segoe UI,sans-serif;font-size:13px;'><path d='" & _Dots & "' stroke='#C8553D' stroke-width='6' stroke-linecap='round' fill='none'/>" & _X & _Y & "</svg>"
+		lineageTag: a9ec3e63-94ba-4bc1-ac88-3a98c5a0743d
+
+	column 'Dot'
+		dataType: int64
+		lineageTag: 5fa60a10-0aa6-4a2e-9b2f-d003f3a819b0
+		summarizeBy: none
+		sourceColumn: [Dot]
+
+	column 'Pages'
+		dataType: double
+		lineageTag: 066a6cd1-68ac-43af-bc32-1c40b37bad6f
+		summarizeBy: none
+		sourceColumn: [Pages]
+
+	column 'Price'
+		dataType: double
+		lineageTag: 6166941f-cfb9-4d5e-bf90-0cc63c96e6e8
+		summarizeBy: none
+		sourceColumn: [Price]
+
+	partition 'Dots 1000' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+					GENERATESERIES( 1, 1000, 1 ),
+					"Dot", [Value],
+					"Pages", ROUND( 100 * MOD( [Value] * 0.6180339887, 1 ), 1 ),
+					"Price", ROUND( 10 + 50 * MOD( [Value] * 0.6180339887, 1 ) + 35 * MOD( [Value] * 0.7548776662, 1 ), 1 ) )
+
